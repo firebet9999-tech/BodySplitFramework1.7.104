@@ -1,0 +1,41 @@
+BodySplit Framework (BSF) - source code license
+================================================
+
+Copyright (c) 2026 the BodySplit Framework author. All rights not granted below are reserved.
+
+You MAY:
+  - read, build and modify this source for your own use;
+  - publish a modified or ported version (for example a Skyrim 1.7.x port), provided that
+      1. the mod page / readme credits the original author and links to the original BodySplit Framework page,
+      2. it is clearly marked as an unofficial port or modification,
+      3. it is offered free of charge.
+
+You may NOT:
+  - sell this source, a build of it, or a modified version, or put any of them behind a paywall
+    (paid mods, Patreon-only / early-access downloads, paid Creations and the like);
+  - present this work or a modified version as your own original work.
+
+Third-party parts keep their own licenses and are not covered here: CommonLibSSE-NG (MIT), spdlog (MIT),
+rapidcsv (BSD-3-Clause), SKSE Menu Framework, RaceMenu / NiOverride, and the mods this plugin talks to.
+Anatomy data in the release assets: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0.
+
+The software is provided "as is", without warranty of any kind. The author is not liable for any
+damage, crash or lost save that comes from its use.
+
+----------------------------------------------------------------------------------------------------
+한국어 요약 (원문은 위 영어 조항)
+
+허용
+  - 개인 용도로 읽고, 빌드하고, 수정하기
+  - 수정판이나 이식판(예: 1.7.x 이식판) 공개 배포. 단, 다음 세 가지를 지켜야 합니다.
+      1. 원작자 크레딧과 원본 BodySplit Framework 페이지 링크를 표시할 것
+      2. 비공식 이식판·수정판임을 분명히 밝힐 것
+      3. 무료로 배포할 것
+
+금지
+  - 소스, 빌드, 수정판을 판매하거나 유료로만 받을 수 있게 하는 것
+    (유료 모드, 패트리온 전용·선공개, 유료 Creations 등)
+  - 자기 원작인 것처럼 내세우는 것
+
+외부 라이브러리와 연동 모드는 각자의 라이선스를 따릅니다.
+이 소스는 있는 그대로 제공하며, 사용으로 생긴 손상·튕김·세이브 손실에 대해 책임지지 않습니다.
