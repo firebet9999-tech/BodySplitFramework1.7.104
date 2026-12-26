@@ -1,0 +1,72 @@
+name: Build BodySplitFramework (Skyrim 1.7.104)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout BSF source
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Checkout CommonLibSSE-NG with Address Library V5 / 1.7 support
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/Zzyxz/CommonLibSSE-NG.git deps/CommonLibSSE-NG
+
+      - name: Checkout SKSE Menu Framework API header
+        shell: pwsh
+        run: |
+          # The framework implementation and its public plugin API header are separate repositories.
+          git clone --depth 1 https://github.com/QTR-Modding/SKSE-Menu-Framework-3-API.git deps/SKSE-Menu-Framework-3-API
+          $header = Join-Path (Get-Location) 'deps/SKSE-Menu-Framework-3-API/SKSEMenuFramework.h'
+          if (-not (Test-Path $header)) { throw 'SKSEMenuFramework.h was not found in the API repository.' }
+          New-Item -ItemType Directory -Force plugin/include | Out-Null
+          Copy-Item $header plugin/include/SKSEMenuFramework.h -Force
+
+      - name: Bootstrap vcpkg and install native dependencies
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git vcpkg
+          .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+          "VCPKG_ROOT=$((Get-Location).Path)\vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append
+          .\vcpkg\vcpkg.exe install spdlog:x64-windows-static directxtk:x64-windows-static rapidcsv:x64-windows-static
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -S plugin -B build -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static `
+            -DBSF_DEPS="${{ github.workspace }}/deps" `
+            -DBSF_BUILD_OBODY_ADDON=ON
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build --config RelWithDebInfo --parallel 2
+
+      - name: Collect DLLs and PDBs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Get-ChildItem build -Recurse -Include BodySplitFramework.dll,BodySplitFramework.pdb,BodySplitFramework_OBodyRandom.dll,BodySplitFramework_OBodyRandom.pdb | ForEach-Object { Copy-Item $_.FullName artifacts/ -Force }
+          if (-not (Test-Path artifacts/BodySplitFramework.dll)) { throw 'Core DLL was not produced.' }
+          Get-FileHash artifacts/* -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content artifacts/SHA256.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BodySplitFramework-0.5.1-Skyrim-1.7.104-CI
+          path: artifacts/*
+          if-no-files-found: error
